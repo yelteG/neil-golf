@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef3ef">
+<title>My Recipes</title>
+<style>
+:root {
+  --bg: #eef3ef;
+  --paper: #fafcfa;
+  --ink: #14221d;
+  --muted: #5a6d64;
+  --line: #cbd8d0;
+  --chili: #c93a22;
+  --turmeric: #f2b43a;
+  --turmeric-ink: #3b2a00;
+  --focus: #1b6b52;
+  --t-mains: #c4452d;
+  --t-soups: #c98410;
+  --t-noodles: #2f8a64;
+  --t-rice: #4a6fb3;
+  --t-sides: #8a5aa8;
+  --t-sauces: #b4486f;
+  --t-baking: #8b6b3d;
+  --round: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1814;
+    --paper: #15221c;
+    --ink: #e7f0ea;
+    --muted: #9bb0a6;
+    --line: #26372f;
+    --chili: #ee6a52;
+    --focus: #6fd1ae;
+    --t-mains: #ee6a52;
+    --t-soups: #e8a42e;
+    --t-noodles: #52c08f;
+    --t-rice: #7f9fe0;
+    --t-sides: #b88ad6;
+    --t-sauces: #e07a9f;
+    --t-baking: #c4a06a;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 var(--body);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* top bar: the search box is the hero */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg);
+  padding: calc(env(safe-area-inset-top) + 14px) 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.top h1 {
+  font: 800 1.9rem/1.1 var(--round);
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+}
+#count { font: 600 .9rem var(--body); color: var(--muted); letter-spacing: 0; }
+.search { position: relative; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--muted); pointer-events: none; }
+#q {
+  width: 100%;
+  font: 500 17px/1.2 var(--body);
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 15px 48px 15px 44px;
+  -webkit-appearance: none; appearance: none;
+}
+#q::placeholder { color: var(--muted); }
+#q:focus { border-color: var(--focus); outline: none; }
+#q::-webkit-search-cancel-button { -webkit-appearance: none; }
+#clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+#clear[hidden] { display: none; }
+
+/* filters */
+.filters { padding: 14px 0 4px; display: grid; gap: 8px; }
+.row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px; margin: 0 -16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.row::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto;
+  min-height: 40px; padding: 0 16px;
+  border: 1.5px solid var(--line); border-radius: 999px;
+  background: var(--paper); cursor: pointer; white-space: nowrap;
+  font-weight: 600; font-size: .95rem;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 12px; color: var(--muted); font-size: .9rem; }
+#random {
+  min-height: 40px; padding: 0 16px; border-radius: 12px;
+  border: 1.5px solid var(--ink); background: transparent; font-weight: 700; cursor: pointer;
+}
+#random:active { background: var(--ink); color: var(--bg); }
+
+/* recipe rows */
+#list { border-top: 1px solid var(--line); }
+details.recipe {
+  --tc: var(--t-mains);
+  background: var(--paper);
+  border-left: 7px solid var(--tc);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 150px;
+}
+details.recipe[data-type="Soups"] { --tc: var(--t-soups); }
+details.recipe[data-type="Noodles"] { --tc: var(--t-noodles); }
+details.recipe[data-type="Rice & congee"] { --tc: var(--t-rice); }
+details.recipe[data-type="Sides"] { --tc: var(--t-sides); }
+details.recipe[data-type="Sauces"] { --tc: var(--t-sauces); }
+details.recipe[data-type="Baking & pizza"] { --tc: var(--t-baking); }
+details.recipe[hidden] { display: none; }
+summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px 14px 14px; min-height: 68px;
+}
+summary::-webkit-details-marker { display: none; }
+.s-main { flex: 1; min-width: 0; }
+.title { font: 700 1.12rem/1.25 var(--round); margin: 0 0 4px; letter-spacing: -0.01em; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: .86rem; color: var(--muted); }
+.meta .kind { color: var(--tc); font-weight: 700; }
+.chev {
+  flex: 0 0 auto; width: 12px; height: 12px;
+  border-right: 3px solid var(--muted); border-bottom: 3px solid var(--muted);
+  transform: rotate(45deg); margin: -4px 4px 0 0; transition: transform .18s ease;
+}
+details[open] > summary .chev { transform: rotate(-135deg); margin-top: 4px; }
+
+.body { padding: 2px 16px 22px 14px; max-width: 68ch; }
+.desc { margin: 0 0 10px; color: var(--muted); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.pills li { font-size: .78rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.body h3 { font: 800 1.05rem var(--round); margin: 18px 0 8px; }
+.body h4 { font: 700 .92rem var(--body); color: var(--tc); margin: 14px 0 4px; }
+ul.ing, ol.steps { list-style: none; margin: 0; padding: 0; }
+ul.ing li {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 9px 4px; min-height: 44px;
+  border-bottom: 1px dashed var(--line); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+ul.ing li::before {
+  content: ""; flex: 0 0 22px; height: 22px; margin-top: 1px;
+  border: 2px solid var(--muted); border-radius: 6px; background: transparent;
+}
+ul.ing li.done::before {
+  background: var(--turmeric) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b2a00' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat;
+  border-color: var(--turmeric);
+}
+ul.ing li.done span, ol.steps li.done .txt { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+ol.steps { counter-reset: s; }
+ol.steps li {
+  counter-increment: s; display: flex; gap: 12px; align-items: flex-start;
+  padding: 11px 4px; border-bottom: 1px dashed var(--line); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+ol.steps li::before {
+  content: counter(s); flex: 0 0 28px; height: 28px; border-radius: 50%;
+  background: var(--tc); color: #fff; display: grid; place-items: center;
+  font: 800 .85rem var(--round); margin-top: 0;
+}
+ol.steps li.done::before { background: var(--line); color: var(--muted); }
+.notes { margin: 18px 0 0; padding: 12px 14px; border-left: 4px solid var(--tc); background: color-mix(in srgb, var(--tc) 9%, var(--paper)); border-radius: 0 10px 10px 0; font-size: .94rem; }
+.notes strong { font-family: var(--round); }
+.hint { font-size: .8rem; color: var(--muted); margin: 6px 0 0; }
+
+#empty { text-align: center; padding: 48px 8px; color: var(--muted); }
+#empty strong { display: block; font: 700 1.1rem var(--round); color: var(--ink); margin-bottom: 6px; }
+#empty button { margin-top: 14px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--ink); background: transparent; font-weight: 700; cursor: pointer; }
+footer { padding: 28px 0 40px; color: var(--muted); font-size: .82rem; }
+
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+@media print {
+  .top, .filters, .tools, footer { display: none; }
+  body { background: #fff; color: #000; }
+  details.recipe { break-inside: avoid; border-left-width: 4px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1><span>My recipes</span><span id="count"></span></h1>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="What are you cooking?" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Search recipes, ingredients or cuisines">
+      <button id="clear" type="button" aria-label="Clear search" hidden>&times;</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="filters">
+    <div class="row" id="types" role="group" aria-label="Filter by type"></div>
+    <div class="row" id="cuisines" role="group" aria-label="Filter by cuisine"></div>
+  </div>
+  <div class="tools">
+    <span id="status" aria-live="polite"></span>
+    <button id="random" type="button">Pick one for me</button>
+  </div>
+  <div id="list"></div>
+  <div id="empty" hidden>
+    <strong>No recipes match</strong>
+    Try a shorter word, or clear the filters.
+    <div><button id="reset" type="button">Show all recipes</button></div>
+  </div>
+  <footer>Tap an ingredient or a step to tick it off. Search looks at names, ingredients, cuisines and tags.</footer>
+</main>
+
+<script>
+// DATA-START
+const RECIPES = [
+{
+  id: "mapo-tofu",
+  title: "Neil's Mapo Tofu (no black beans)",
+  type: "Mains", cuisine: "Chinese",
+  tags: ["Sichuan", "Tofu", "Wok", "Spicy"],
+  serves: "Serves 4", time: "25 min",
+  desc: "Silky tofu in a numbing, spicy Juancheng chili-oil bean paste sauce, finished with freshly ground 花椒.",
+  ingredients: [
+    "600 g silken or soft tofu, cut into 2.5 cm cubes",
+    "150 g pork or beef mince",
+    "2½ tbsp Juancheng chili oil doubanjiang, roughly chopped",
+    "3 garlic cloves, minced",
+    "1 tbsp ginger, minced",
+    "1 tsp ground Sichuan chili powder (optional, extra heat)",
+    "2 tbsp neutral oil",
+    "250 ml (1 cup) chicken stock or water",
+    "1 tbsp Shaoxing wine",
+    "1 tsp dark soy sauce (optional, for colour and umami)",
+    "½ tsp sugar",
+    "1 tbsp cornflour mixed with 2 tbsp water",
+    "1 tsp whole red Sichuan peppercorns (花椒)",
+    "2 spring onions, finely sliced"
+  ],
+  steps: [
+    "Toast the peppercorns in a dry pan over medium-low heat for 1–2 minutes until fragrant. Don't let them darken. Pick out twigs and shiny black seeds and set aside to grind at the end.",
+    "Simmer the tofu in gently simmering salted water for 2–3 minutes to firm it. Drain gently and set aside.",
+    "Heat the oil in a wok over medium-high heat. Fry the mince, breaking it up, for 3–4 minutes until crispy and browned. Splash in the Shaoxing wine near the end.",
+    "Turn the heat to medium-low. Push the mince aside and fry the doubanjiang for 1–2 minutes until the oil turns deep red. Add the garlic, ginger and chili powder and fry 30 seconds more.",
+    "Pour in the stock and add the sugar. Taste: if the colour is pale, add the dark soy. Slide in the tofu and simmer 3–4 minutes, nudging it with the back of a spoon rather than stirring.",
+    "Add the cornflour slurry in two or three additions, gently shaking the wok, until the sauce clings glossily to the tofu.",
+    "Grind the toasted peppercorns. Slide the tofu into a bowl, dust generously with the ground pepper, scatter over the spring onions and serve with steamed rice."
+  ],
+  notes: "The Juancheng paste is salty, so no salt is needed. Grind the peppercorns as late as possible, because the numbing aroma fades quickly once ground."
+},
+{
+  id: "penang-chicken-mee-sua",
+  title: "Penang herbal chicken mee sua",
+  type: "Noodles", cuisine: "Malaysian",
+  tags: ["Penang", "Soup", "Chicken", "Herbal", "Jia Jia Le"],
+  serves: "Serves 4", time: "1 hr 15 min",
+  desc: "Whole chicken simmered in Jia Jia Le duck drumstick herb soup base, with eggs, tofu puffs, goji and mee sua, plus a garlic chili soy dip.",
+  ingredients: [
+    "## Soup",
+    "1½ packets Jia Jia Le Duck Drum Stick Herbs Consomme soup base",
+    "2.25 L (9 cups) water",
+    "1 whole chicken (1.5–1.8 kg), cut into 8–10 pieces",
+    "4 hard-boiled eggs, peeled",
+    "8 fried tofu puffs (tau pok)",
+    "6 dried shiitake mushrooms, soaked 20 minutes and sliced (optional)",
+    "7–8 g goji berries (about 1 tbsp)",
+    "200 g mee sua (wheat vermicelli)",
+    "4 bok choy or choy sum, halved lengthwise (or a few handfuls of mixed leaves)",
+    "2 spring onions, sliced",
+    "2 tbsp fried shallots",
+    "## Dipping sauce",
+    "2 tbsp light soy sauce",
+    "1–2 bird's eye chilies, finely sliced",
+    "1 garlic clove, minced",
+    "1 tsp black vinegar",
+    "½ tsp sesame oil"
+  ],
+  steps: [
+    "Mix the dipping sauce ingredients in a small bowl and set aside.",
+    "Combine the soup base and water in a large pot. Bring to a boil, stirring to dissolve the seasoning.",
+    "Add the chicken, bring back to a boil, and skim off the froth for the first 5 minutes.",
+    "Reduce to a gentle simmer, cover, and cook 35–40 minutes until tender (thickest part of the thigh at least 74°C).",
+    "Add the eggs, tofu puffs and mushrooms. Simmer 10 minutes.",
+    "Add the goji berries and simmer 2 minutes.",
+    "In separate pots of boiling water, blanch the greens for 30–60 seconds, then cook the mee sua: about 60–90 seconds for thin Amoy-style, about 3 minutes for thicker Foochow-style. Drain and rinse briefly under warm water.",
+    "Divide the noodles between bowls. Ladle over the broth, chicken, eggs, tofu puffs and mushrooms. Top with greens, spring onion and fried shallots. Serve with the dip."
+  ],
+  notes: "Always cook mee sua separately, because it turns to mush in the broth. Taste the broth first: if it's flat, add ½–1 tsp chicken powder rather than salt. Hard-boiled eggs: start in cold water, bring to a boil, turn off the heat, cover for 10–12 minutes, then ice bath."
+},
+{
+  id: "bok-choy-oyster",
+  title: "Wok-fried bok choy with garlic oyster sauce",
+  type: "Sides", cuisine: "Chinese",
+  tags: ["Wok", "Vegetables", "Quick"],
+  serves: "Serves 4", time: "10 min",
+  desc: "A glossy garlicky side that can stand on its own.",
+  ingredients: [
+    "500 g baby bok choy, halved or quartered lengthwise",
+    "2 tbsp neutral oil (vegetable or peanut)",
+    "3 garlic cloves, minced",
+    "1 tsp ginger, minced",
+    "2 tbsp oyster sauce",
+    "1 tsp light soy sauce",
+    "½ tsp sugar",
+    "3 tbsp Shaoxing wine",
+    "60 ml (¼ cup) water or chicken stock",
+    "1 tsp cornflour mixed with 1 tbsp water",
+    "½ tsp sesame oil",
+    "1 tbsp fried shallots (optional)"
+  ],
+  steps: [
+    "Blanch the bok choy in rolling boiling water for 30–45 seconds until bright green. Drain well.",
+    "Heat the oil in a wok over high heat until just smoking. Stir-fry the garlic and ginger for 15–20 seconds. Don't let the garlic brown.",
+    "Add the bok choy and toss in the oil for 30 seconds.",
+    "Pour the Shaoxing wine around the edge of the wok, then add the oyster sauce, soy sauce, sugar and water. Toss and let it bubble for 1 minute.",
+    "Push the bok choy aside, pour the cornflour slurry into the sauce and stir quickly to thicken. Toss to coat.",
+    "Drizzle over the sesame oil, plate up and scatter with fried shallots. Serve straight away."
+  ],
+  notes: "Cook hard and fast so the stems stay crisp. If your wok doesn't hold heat well, cook in two batches."
+},
+{
+  id: "smash-burger",
+  title: "Classic smash burger with special sauce",
+  type: "Mains", cuisine: "American",
+  tags: ["Beef", "Burger", "Pan"],
+  serves: "Serves 4", time: "30 min",
+  desc: "Crusty edges, melted cheese and a tangy sauce.",
+  ingredients: [
+    "## Burgers",
+    "600 g beef mince (80/20 fat)",
+    "6 g salt (about 1 tsp)",
+    "1 g freshly ground black pepper (about ½ tsp)",
+    "4 burger buns, split",
+    "4 slices cheddar or American cheese",
+    "57 g softened butter (about 4 tbsp)",
+    "Lettuce leaves",
+    "1 tomato, sliced",
+    "½ red onion, thinly sliced",
+    "4 dill pickle slices",
+    "## Special sauce",
+    "120 g mayonnaise (about ½ cup)",
+    "23 g ketchup (about 1½ tbsp)",
+    "15 g yellow mustard (about 1 tbsp)",
+    "10 g finely chopped dill pickle (about 1 tbsp)",
+    "1.5 g garlic powder (about ½ tsp)",
+    "1 g smoked paprika (about ½ tsp)"
+  ],
+  steps: [
+    "Mix all the sauce ingredients in a small bowl. Cover and chill for at least 15 minutes.",
+    "Divide the mince into 4 equal portions (150 g each) and shape into loose balls. Don't compact them. Season with the salt and pepper just before cooking.",
+    "Spread the softened butter on the cut sides of the buns and toast in a dry pan or under the grill for 1–2 minutes until golden.",
+    "Heat a heavy skillet or flat-top over high heat until very hot. Put the balls in the pan and smash flat with a spatula or heavy pan. Cook undisturbed 2–3 minutes until a deep crust forms.",
+    "Flip, top each with a slice of cheese, and cook 1–2 minutes until melted and cooked through.",
+    "Spread sauce on both bun halves. Layer lettuce, patty, tomato, onion and pickle, close and serve immediately."
+  ],
+  notes: "80/20 mince keeps the patty juicy and crisp. Don't press down on the patties after the first smash."
+},
+{
+  id: "baked-pasta",
+  title: "Classic baked pasta with meat sauce",
+  type: "Mains", cuisine: "Italian",
+  tags: ["Pasta", "Oven", "Cheesy", "Family"],
+  serves: "Serves 6", time: "1 hr",
+  desc: "Comforting baked pasta with a rich meat and tomato sauce and a bubbling cheese top.",
+  ingredients: [
+    "500 g penne or rigatoni",
+    "500 g beef or pork mince",
+    "1 onion, finely diced",
+    "3 garlic cloves, minced",
+    "700 g passata or crushed tomatoes",
+    "2 tbsp tomato paste",
+    "1 tsp dried oregano",
+    "1 tsp dried basil",
+    "½ tsp chili flakes (optional)",
+    "250 ml (1 cup) beef or chicken stock",
+    "2 tbsp olive oil",
+    "1 tsp salt",
+    "½ tsp black pepper",
+    "250 g mozzarella, shredded",
+    "50 g parmesan, grated",
+    "200 g ricotta or cottage cheese (optional)",
+    "A few fresh basil leaves, torn"
+  ],
+  steps: [
+    "Preheat the oven to 200°C (180°C fan). Cook the pasta in a large pot of salted water for 2 minutes less than the packet says. Drain.",
+    "Heat the olive oil in a large pan over medium-high heat. Cook the onion for 3–4 minutes until soft. Add the garlic for 30 seconds.",
+    "Add the mince and cook, breaking it up, 5–6 minutes until browned.",
+    "Stir in the passata, tomato paste, oregano, basil, chili flakes, stock, salt and pepper. Simmer uncovered 12–15 minutes until slightly thickened.",
+    "Toss the drained pasta through the sauce.",
+    "Pour half into a large baking dish. Dot with half the ricotta, then half the mozzarella and parmesan. Repeat, finishing with plenty of cheese.",
+    "Bake 20–25 minutes until bubbling and golden. Finish under the grill for 2–3 minutes if it needs more colour.",
+    "Rest 5 minutes, scatter with basil and serve."
+  ],
+  notes: "Undercook the pasta slightly, because it finishes cooking in the oven. Dot the ricotta through the middle for creamy pockets."
+},
+{
+  id: "lasagne",
+  title: "Classic beef and pork lasagne",
+  type: "Mains", cuisine: "Italian",
+  tags: ["Pasta", "Oven", "Slow cooked", "Family"],
+  serves: "Serves 8", time: "2 hr 30 min",
+  desc: "Slow-simmered ragu, homemade béchamel and a golden cheese top.",
+  ingredients: [
+    "## Ragu",
+    "500 g beef mince",
+    "250 g pork mince (or all beef)",
+    "1 onion, finely diced",
+    "2 carrots, finely diced",
+    "2 celery stalks, finely diced",
+    "4 garlic cloves, minced",
+    "2 tbsp tomato paste",
+    "800 g crushed tomatoes",
+    "250 ml (1 cup) red wine (optional)",
+    "250 ml (1 cup) beef stock",
+    "1 tsp dried oregano",
+    "2 bay leaves",
+    "2 tbsp olive oil",
+    "1 tsp salt",
+    "½ tsp black pepper",
+    "## Béchamel",
+    "80 g butter",
+    "80 g plain flour",
+    "1 L milk",
+    "¼ tsp grated nutmeg",
+    "½ tsp salt",
+    "## Assembly",
+    "250 g fresh or dried lasagne sheets",
+    "300 g mozzarella, shredded",
+    "80 g parmesan, grated"
+  ],
+  steps: [
+    "Heat the olive oil in a large heavy pot over medium heat. Cook the onion, carrots and celery 6–8 minutes until soft. Add the garlic for 1 minute.",
+    "Turn up the heat, add both minces and cook, breaking up, 6–8 minutes until browned.",
+    "Stir in the tomato paste for 1 minute, then add the wine and bubble 2 minutes.",
+    "Add the tomatoes, stock, oregano, bay leaves, salt and pepper. Simmer gently, partly covered, for 1 to 1½ hours, stirring now and then, until thick and rich. Remove the bay leaves.",
+    "While the ragu simmers, melt the butter in a saucepan over medium heat. Whisk in the flour and cook 1–2 minutes.",
+    "Gradually whisk in the milk, a little at a time, until smooth. Cook 5–7 minutes, whisking often, until it coats the back of a spoon.",
+    "Stir in the nutmeg and salt. Cover the surface with plastic wrap to stop a skin forming.",
+    "Preheat the oven to 190°C (170°C fan). In a large dish spread a thin layer of ragu, then lasagne sheets, ragu, béchamel. Repeat, finishing with béchamel.",
+    "Scatter the mozzarella and parmesan over the top.",
+    "Bake 35–45 minutes until golden and bubbling.",
+    "Rest 10–15 minutes before slicing so the layers set."
+  ],
+  notes: "If using dried sheets that aren't the no-boil kind, add an extra splash of stock to the ragu, since the sheets absorb liquid as they bake."
+},
+{
+  id: "congee-instant-pot",
+  title: "Instant Pot Vietnamese chicken congee (runny style)",
+  type: "Rice & congee", cuisine: "Vietnamese",
+  tags: ["Cháo gà", "Instant Pot", "Chicken", "Breakfast"],
+  serves: "Serves 6", time: "2 hr 15 min",
+  desc: "1 kg chicken and 1.5 cups of rice, kept on the runny side. Pressure-cooked in about 10 cups of liquid, then thinned with hot seasoned water.",
+  ingredients: [
+    "## Chicken and broth",
+    "1 kg whole chicken",
+    "6 cups (1.5 L) water",
+    "10 g salt",
+    "30 g ginger, smashed and cut into small pieces",
+    "## Congee",
+    "280 g broken jasmine rice or jasmine rice, rinsed (about 1.5 cups)",
+    "4 cups (1 L) hot water, for topping up the broth before cooking the rice",
+    "3 tsp chicken stock powder (for the top-up water)",
+    "3½ cups (875 ml) hot water, for loosening the congee after cooking",
+    "2½ tsp chicken stock powder (for the loosening water)",
+    "40 ml fish sauce (about 2⅔ tbsp)",
+    "15 g sugar (about 1 tbsp)",
+    "## Toppings",
+    "20 g Vietnamese coriander, chopped",
+    "50 g spring onions, sliced",
+    "10 g cilantro, chopped",
+    "15 g ginger, julienned",
+    "3 bird's eye chilis, sliced",
+    "2 tsp freshly ground pepper",
+    "40 g fried shallots",
+    "6 giò cháo quẩy (fried dough sticks / Chinese crullers)",
+    "360 g bean sprouts",
+    "1 lime, cut into wedges"
+  ],
+  steps: [
+    "Rinse the chicken, pat dry and tuck in the legs and wings. Place it breast-down in the Instant Pot.",
+    "Add the 6 cups of water, ginger and salt. Lock the lid and set the valve to sealing.",
+    "Pressure cook on HIGH. The pot takes about 10–15 minutes to build pressure before the countdown starts.",
+    "Once at pressure, cook 8 minutes. Natural release 10 minutes, then release the rest.",
+    "Lift out the chicken and let it cool until you can handle it. Check the thickest part of the thigh reads at least 74°C.",
+    "Pull the meat off the bones and shred it (about 400–450 g). Discard the skin and bones.",
+    "Skim the fat off the broth and strain it back into the pot. You should have about 1460 ml (roughly 5¾ cups).",
+    "Dissolve 3 tsp chicken stock powder in the 4 cups of hot water, add it to the broth (about 10 cups total) and add the rice. Check the pot is no more than half full. Lock the lid, sealing.",
+    "Pressure cook on HIGH. With this much liquid, the pot takes roughly 15–20 minutes to reach pressure.",
+    "Once at pressure, cook 20 minutes. Natural release 15 minutes, then release the rest. Meanwhile, boil the kettle and stir 2½ tsp chicken stock powder into the 3½ cups of hot water.",
+    "Open the lid and stir well, scraping the bottom. Stir in the hot seasoned water a little at a time until it's as runny as you like. Switch to Sauté on Less and simmer 3–5 minutes, stirring.",
+    "Stir in the shredded chicken and heat through for 3 minutes. Season with the fish sauce and sugar, tasting as you go.",
+    "Ladle into 6 bowls and top with the herbs, ginger, pepper, bean sprouts and fried shallots. Serve with the giò cháo quẩy on the side.",
+    "Add chili and a squeeze of lime to each bowl and serve immediately."
+  ],
+  notes: "This needs an 8-quart pot. In a 6-quart, use 1 cup (about 190 g) of rice and about 8 cups of liquid for pressure cooking. Congee thickens as it sits, so loosen with hot water when reheating. If it's still runny, or the rice is firm, simmer on Sauté with the lid off, stirring often. The broth is already salted, so taste before adding fish sauce and sugar."
+},
+{
+  id: "pho-bo-instant-pot",
+  title: "Instant Pot beef pho (phở bò)",
+  type: "Noodles", cuisine: "Vietnamese",
+  tags: ["Instant Pot", "Beef", "Soup", "Vicky Pham"],
+  serves: "Serves 8", time: "50 min",
+  desc: "A quick pho that skips the charring and toasting but keeps the flavour. Recipe by Vicky Pham (vickypham.com).",
+  ingredients: [
+    "## Broth",
+    "2722 g (6 lb) beef neck bones or other beef bones",
+    "113 g (4 oz) ginger, sliced into coins, unpeeled",
+    "2 yellow onions, outer layer peeled, left whole",
+    "1 packet pho spice tea bag",
+    "25 g rock sugar",
+    "1 tbsp sea salt, plus more for cleaning the bones",
+    "4 tbsp fish sauce",
+    "1 tbsp chicken bouillon powder (optional)",
+    "1 tsp MSG (optional)",
+    "## Bowls",
+    "340 g eye of round beef steak, thinly sliced (optional)",
+    "312 g cooked beef balls, halved (optional)",
+    "907 g rice noodles",
+    "## To serve",
+    "Cilantro, green onions, yellow onion (sliced)",
+    "Red chilies or jalapeños, sliced",
+    "Lemon or lime wedges",
+    "Thai basil and culantro",
+    "Hoisin sauce and sriracha"
+  ],
+  steps: [
+    "Rub the bones with 1 tablespoon of sea salt to clean them. If using the steak, rub it with 1 teaspoon of salt. Rinse and drain. Partly freeze the steak, then slice thinly for topping.",
+    "In an 8-quart Instant Pot, add the bones, ginger, onions and spice bag. Fill with water to the ⅔ max line.",
+    "Pressure cook on HIGH for 45 minutes. Release the pressure slowly (quick release).",
+    "While it cooks, slice the green onions, cilantro, onion and chilies and cut the limes.",
+    "Skim the impurities off the top with a fine skimmer. Discard the ginger and onions. Remove the bones, cool, and pull off the meat for topping. For a clearer broth, strain through a fine-mesh strainer.",
+    "Top up with water to the ½ line (about 4 quarts total). Set to Sauté on High. Season with the rock sugar, salt, fish sauce, and the optional bouillon and MSG, a little at a time, tasting as you go. Add the beef balls to simmer.",
+    "Cook the rice noodles to the packet instructions.",
+    "Put noodles in bowls and top with the bone meat and raw beef slices. Ladle over the hot broth, which cooks the beef. Add the garnishes and serve with herbs, chili, hoisin and sriracha."
+  ],
+  notes: "For a smaller cooker (6-quart), reduce the seasonings a little. If you'd rather not risk the spice bag, add it during the seasoning step and steep 5–10 minutes. 5 minutes prep, 45 minutes pressure cooking."
+},
+{
+  id: "thai-chicken-curry-fried-rice",
+  title: "Thai chicken curry fried rice",
+  type: "Rice & congee", cuisine: "Thai",
+  tags: ["Fried rice", "Chicken", "Wok", "Coles"],
+  serves: "Serves 5", time: "25 min",
+  desc: "A quick Thai-style fried rice with chicken, warming spices and a fried egg on top.",
+  ingredients: [
+    "75 ml vegetable oil",
+    "313 g chicken breast fillet, chopped",
+    "0.6 brown onion (a bit over ½), chopped",
+    "2.5 garlic cloves, finely chopped",
+    "0.6 carrot, finely chopped",
+    "1.3 tbsp Coles Takeaway Thai Spice Mix",
+    "1.3 tsp ground turmeric",
+    "469 g cooked day-old jasmine rice",
+    "2.5 tsp fish sauce",
+    "1.3 tsp brown sugar",
+    "100 g Coles Snap Frozen Garden Peas",
+    "68.8 g toasted cashews (about ½ cup)",
+    "3.8 green shallots, sliced",
+    "0.6 lime, juiced",
+    "5 fried eggs, to serve",
+    "5 lime wedges, to serve"
+  ],
+  steps: [
+    "Heat 1 tbsp of the oil in a wok or large deep frying pan over medium-high heat. Add the chicken, season with salt and stir-fry 4 minutes until browned and just cooked. Remove and set aside.",
+    "Heat the remaining oil in the wok over medium-high. Stir-fry the onion and garlic 5 minutes until aromatic. Add the carrot, Thai spice mix and turmeric and cook 2–3 minutes until the carrot softens slightly.",
+    "Add the rice, chicken, fish sauce and brown sugar and stir-fry 3 minutes, breaking up any clumps of rice.",
+    "Add the peas, cashews, green shallots and lime juice and stir-fry 2 minutes until the peas are hot but still vibrant. Season if needed.",
+    "Serve the fried rice topped with a fried egg and a lime wedge alongside."
+  ],
+  notes: "Quantities are as printed on the original card (scaled to 5 servings), so they look odd. Round them to what's practical, for example ½ onion and 2–3 garlic cloves."
+},
+{
+  id: "seafood-sundubu",
+  title: "Seafood sundubu-jjigae (soft tofu stew)",
+  type: "Soups", cuisine: "Korean",
+  tags: ["Tofu", "Seafood", "Spicy", "Stew"],
+  serves: "Serves 2", time: "40 min",
+  desc: "Spicy soft tofu stew with prawns and clams, with a raw egg cracked into the bubbling pot.",
+  ingredients: [
+    "350 g soft/silken sundubu tofu (1 tube)",
+    "150 g clams (cleaned) or mussels",
+    "100 g raw prawns, peeled and deveined",
+    "1 tbsp neutral oil",
+    "1 tsp sesame oil",
+    "2 garlic cloves, minced",
+    "2 spring onions, whites and greens separated, sliced",
+    "2 tbsp Korean chili flakes (gochugaru), 1 tbsp for milder",
+    "1 tsp gochujang",
+    "1 tbsp soy sauce",
+    "1 tsp fish sauce",
+    "400 ml anchovy stock, or chicken stock or water",
+    "½ zucchini, sliced into half-moons",
+    "4 mushrooms (enoki, shiitake or button), sliced",
+    "1 egg",
+    "½ tsp salt, to taste"
+  ],
+  steps: [
+    "Soak the clams in cold salted water for 20 minutes to purge grit. Rinse and drain. Peel and devein the prawns if needed.",
+    "Heat the neutral and sesame oils in a small heavy pot over medium heat. Stir-fry the garlic and spring onion whites for 1 minute.",
+    "Lower the heat slightly. Add the gochugaru, gochujang and soy sauce and stir 30 seconds until the oil turns red. Don't let the chili scorch.",
+    "Pour in the stock and fish sauce and bring to a boil. Add the zucchini and mushrooms and simmer 3 minutes.",
+    "Add the clams, cover and cook 3–4 minutes until the shells open. Discard any that stay closed.",
+    "Spoon in the tofu in large chunks, breaking it up gently. Add the prawns and simmer 2–3 minutes until pink. Season with salt.",
+    "Crack the egg into the centre of the bubbling stew, scatter over the spring onion greens, and serve straight from the pot with steamed rice and kimchi."
+  ],
+  notes: "Serve boiling hot. The stew is properly spicy at 2 tbsp of gochugaru, so use 1 tbsp for milder. Use coarse gochugaru for stews (kimchi and soup grade) rather than fine powder."
+},
+{
+  id: "gyeran-mari",
+  title: "Gyeran-mari (Korean rolled omelette)",
+  type: "Sides", cuisine: "Korean",
+  tags: ["Eggs", "Banchan", "Quick"],
+  serves: "Serves 2", time: "10 min",
+  desc: "Soft, savoury rolled omelette with finely diced vegetables. A mild contrast to a spicy stew.",
+  ingredients: [
+    "4 large eggs",
+    "2 spring onions, finely chopped",
+    "2 tbsp very finely diced carrot",
+    "1 tsp soy sauce or fish sauce",
+    "1 tbsp mirin or water",
+    "¼ tsp salt",
+    "1 tbsp neutral oil, for the pan"
+  ],
+  steps: [
+    "Whisk the eggs with the soy sauce, mirin and salt. Stir in the spring onion and carrot. For a smoother result, pour through a sieve.",
+    "Heat a non-stick pan over low heat. Wipe a thin film of oil over the surface with a paper towel.",
+    "Pour in about a third of the egg and tilt to spread thinly. Cook about 1 minute until mostly set but still slightly wet on top.",
+    "Roll the egg from the far edge towards you into a loose log, then push it back to the far side.",
+    "Oil the empty part of the pan, pour in half the remaining egg, lifting the log so egg flows underneath. Cook 1 minute, then roll back towards you.",
+    "Repeat with the last of the egg and roll into a thick, even log.",
+    "Rest 2 minutes on a board, slice into 2 cm rounds and serve warm or at room temperature."
+  ],
+  notes: "Keep the heat low and the layers thin. If the egg browns or tears when you roll, the pan is too hot."
+},
+{
+  id: "spinach-namul",
+  title: "Sigeumchi-namul (Korean spinach side)",
+  type: "Sides", cuisine: "Korean",
+  tags: ["Vegetarian", "Banchan", "Quick"],
+  serves: "Serves 2", time: "10 min",
+  desc: "Blanched spinach dressed with sesame oil, garlic and soy. Cool, savoury and a good counter to spicy stew.",
+  ingredients: [
+    "300 g fresh spinach, washed",
+    "1 garlic clove, finely minced",
+    "1 spring onion, finely sliced",
+    "1 tsp soy sauce",
+    "1 tsp sesame oil",
+    "½ tsp toasted sesame seeds",
+    "¼ tsp salt, for the blanching water"
+  ],
+  steps: [
+    "Bring a large pot of salted water to a boil. Blanch the spinach 30 seconds until just wilted and bright green.",
+    "Move the spinach straight into ice-cold water for 30 seconds.",
+    "Drain and squeeze firmly with your hands to remove as much water as possible. Chop into 5 cm lengths and fluff apart in a bowl.",
+    "Add the garlic, spring onion, soy sauce and sesame oil. Toss gently with your hands.",
+    "Taste, sprinkle with sesame seeds and serve at room temperature or chilled."
+  ],
+  notes: "Squeeze the spinach hard, because excess water makes namul bland. It keeps in the fridge for 2 days."
+},
+{
+  id: "udon-soup",
+  title: "Chicken and mushroom udon soup",
+  type: "Noodles", cuisine: "Japanese",
+  tags: ["Soup", "Chicken", "Udon", "Quick"],
+  serves: "Serves 4", time: "35 min",
+  desc: "Chicken and ginger broth with mushrooms, a poached egg and mixed leaves. Written for 2 litres of broth so every bowl is generous.",
+  ingredients: [
+    "4 frozen or fresh udon noodle blocks (about 200 g each)",
+    "2000 ml (8 cups) water mixed with 3½ tsp chicken powder, or 2 L chicken stock",
+    "6 slices fresh ginger",
+    "4 tbsp light soy sauce (start with 3, add the fourth only if needed)",
+    "2½ tsp fish sauce",
+    "4 tbsp mirin",
+    "1 tsp sugar",
+    "400 g chicken thigh fillet, thinly sliced",
+    "8 shiitake or button mushrooms, sliced",
+    "4 handfuls mixed leaves",
+    "4 eggs",
+    "4 spring onions, thinly sliced",
+    "2 tsp sesame oil (optional)",
+    "Shichimi togarashi or chili flakes, to serve (optional)"
+  ],
+  steps: [
+    "Dissolve the chicken powder in the water, add the ginger and bring to a gentle simmer in a large pot (6–8 minutes). Stir in the fish sauce, mirin, sugar and 3 tbsp of soy sauce.",
+    "Add the chicken and mushrooms and simmer gently 8 minutes until the chicken is cooked through. Skim any foam. Taste and add a little more chicken powder or the last tablespoon of soy sauce only if needed.",
+    "Meanwhile bring a large pot of water to a boil and cook the udon 2–3 minutes (or per packet). Drain and divide between four bowls.",
+    "Crack the eggs into the simmering broth, spaced apart, and poach 2–3 minutes until the whites are set and the yolks soft.",
+    "Ladle broth, chicken, mushrooms and an egg over each bowl. Lay the mixed leaves on top, where they wilt in 20–30 seconds. Finish with spring onion, sesame oil and togarashi."
+  ],
+  notes: "Cook the udon separately so the starch doesn't cloud the broth. Use a 3–4 litre pot so the eggs have room. For 2 people, halve everything (1000 ml broth, 1¾ tsp chicken powder, 2 tbsp soy sauce)."
+},
+{
+  id: "hainanese-chicken-rice",
+  title: "Hainanese chicken rice (Instant Pot chicken)",
+  type: "Rice & congee", cuisine: "Vietnamese",
+  tags: ["Cơm gà Hải Nam", "Instant Pot", "Chicken", "Ginger scallion oil"],
+  serves: "Serves 6", time: "1 hr 15 min",
+  desc: "Fragrant rice cooked in chicken fat and broth, with chicken pressure-cooked in the Instant Pot instead of poached on the stove. Metric.",
+  ingredients: [
+    "## Chicken and broth",
+    "1.6 kg whole chicken (1.4–1.8 kg), free-range preferred",
+    "2 L (8 cups) water",
+    "20 g salt",
+    "1 shallot, halved",
+    "## Turmeric oil (optional)",
+    "30 ml oil",
+    "1 pinch ground turmeric",
+    "## Rice",
+    "30 g chicken fat, from the chicken cavity",
+    "1 pinch ground turmeric (optional)",
+    "1 shallot, minced",
+    "375 g jasmine rice, uncooked (about 2 cups)",
+    "950 ml chicken broth from the Instant Pot (about 4 cups)",
+    "## Ginger scallion oil",
+    "150 g spring onions, chopped (about 2 bunches)",
+    "40 g ginger, minced",
+    "240 ml neutral oil (1 cup)",
+    "3 g kosher salt (about ½ tsp)",
+    "1 pinch MSG (optional)",
+    "## Ginger fish sauce",
+    "20 g ginger, minced",
+    "15 g garlic (about 3 cloves)",
+    "3–4 Thai chilies",
+    "30 ml fish sauce (2 tbsp)",
+    "25 g sugar (2 tbsp)",
+    "30 ml apple cider vinegar (2 tbsp)",
+    "## To serve",
+    "1 English cucumber, sliced",
+    "225 g cherry tomatoes",
+    "Fried shallots, to taste"
+  ],
+  steps: [
+    "Trim the fatty bits from the back cavity of the chicken and set aside for the rice. Put the chicken breast-up in the Instant Pot. Add the water, salt and shallot. Lock the lid, sealing.",
+    "Pressure cook on HIGH. The pot takes about 10–15 minutes to build pressure. Meanwhile mince the ginger and chop the spring onions for the oil.",
+    "Once at pressure, cook 12 minutes, then natural release 10 minutes and release the rest.",
+    "Optional: heat 30 ml oil in a small pan over medium heat and bloom the turmeric for about 30 seconds without burning it. Set aside for brushing the chicken.",
+    "Lift out the chicken. Check the thickest part of the thigh reads 74°C or higher. Let it cool and dry. Optional: brush with the turmeric oil.",
+    "Strain the broth and skim off the fat. Measure out 950 ml for the rice and keep the rest warm to serve as soup.",
+    "Render the reserved chicken fat in a cool dry pan over medium heat for about 5 minutes. Remove the crispy bits.",
+    "Add the minced shallot and turmeric to the fat and cook about 5 minutes until browned.",
+    "Rinse and drain the rice. Add it to the shallots and toast for about 2 minutes.",
+    "Scoop the rice into a rice cooker with the 950 ml of broth and cook as instructed. No rice cooker? Boil in a covered pot, then reduce to the lowest heat and simmer covered 15–20 minutes.",
+    "Ginger scallion oil: heat the oil in a large pan over medium heat and fry the ginger about 2 minutes until fragrant.",
+    "Add the spring onions, salt and MSG and stir 30–60 seconds until just wilted. Remove from the heat.",
+    "Ginger fish sauce: mince the ginger, garlic and chilies together and mix with the sugar, fish sauce and vinegar until the sugar dissolves.",
+    "Carve the chicken and serve over rice with fried shallots, cucumber, tomatoes and both sauces."
+  ],
+  notes: "Serve the chicken at room temperature or slightly chilled. For silky skin, ice bath it for 10–15 minutes straight after cooking and pat dry. For a 2.3 kg bird use about 17–18 minutes on HIGH and a 10–15 minute natural release, in an 8-quart pot (in a 6-quart, use 1.5 L of water and 15 g salt). Reheat leftover rice until steaming and eat leftovers within 3–4 days."
+},
+{
+  id: "vietnamese-tofu-soup",
+  title: "Vietnamese tofu soup with tomato and chives",
+  type: "Soups", cuisine: "Vietnamese",
+  tags: ["Canh hẹ đậu hũ cà chua", "Tofu", "Pork", "Quick"],
+  serves: "Serves 5", time: "25 min",
+  desc: "A clean, refreshing soup with pork meatballs, soft tofu, tomato and garlic chives.",
+  ingredients: [
+    "227 g (½ lb) ground pork",
+    "½ shallot, minced",
+    "2 garlic cloves, minced",
+    "¼ tsp salt",
+    "¼ tsp black pepper",
+    "1 tbsp fish sauce (amount not listed in the original, adjust to taste)",
+    "450 g soft tofu",
+    "3 tomatoes",
+    "1 bunch garlic chives",
+    "1200 ml (5 cups) water or chicken broth"
+  ],
+  steps: [
+    "Season the pork with the salt, pepper, fish sauce, shallot and garlic. Mix and set aside.",
+    "Wash the chives, cut off and discard the hard bottom ends, and chop the rest into 3–5 cm pieces.",
+    "Drain the tofu and slice into strips about 1.5 cm wide and 5 cm long.",
+    "Wash the tomatoes and cut each into 4–8 wedges.",
+    "Bring the water to a boil in a medium pot. Add spoonfuls of the pork mixture. Simmer about 5 minutes until the meatballs float.",
+    "Add the tomato wedges and tofu. Stir carefully, without crushing the tofu, and cook 5–7 minutes until the tomato is softened but not mushy.",
+    "Add the chives, stir gently, and cook 30–60 seconds until just softened."
+  ],
+  notes: "If using water instead of broth, dissolve about 3 tsp chicken stock powder in the 1200 ml. The pork already has salt and fish sauce, so taste at the end before adding more."
+},
+{
+  id: "pizza-dough-ooni",
+  title: "Same-day Neapolitan pizza dough (00 flour, Ooni)",
+  type: "Baking & pizza", cuisine: "Italian",
+  tags: ["Pizza", "Ooni", "KitchenAid", "00 flour", "12-inch"],
+  serves: "4 pizzas (300 g balls)", time: "5 hr",
+  desc: "Four 300 g dough balls for 12-inch pizzas, kneaded in a KitchenAid and baked in an Ooni, with a crisper, drier base.",
+  ingredients: [
+    "725 g 00 flour, plus extra for dusting",
+    "450 ml cool-lukewarm water (about 25°C)",
+    "20 g fine sea salt",
+    "3 g instant dried yeast",
+    "30 g semolina, for the peel (optional)"
+  ],
+  steps: [
+    "Pour the water into the mixer bowl and stir in the yeast. Add the flour. With the dough hook, mix on speed 1 for about 2 minutes until a shaggy dough forms. With a smaller mixer, do this in two half batches.",
+    "Turn off the mixer, cover the bowl and rest for 20 minutes.",
+    "Sprinkle the salt over the dough. Knead on speed 2 for 8–10 minutes until smooth, elastic, slightly tacky, and stretching into a thin sheet without tearing.",
+    "Move the dough to a lightly floured bowl, cover loosely, and keep it warm (24–26°C) for about 2½ hours, until doubled with a domed top and bubbles. Mark the start level with tape. In a cold house it can take 3–4 hours, so go by the dough, not the clock.",
+    "Tip the dough onto a floured surface, handling it gently. Weigh and cut into 4 pieces of 300 g and shape into tight balls. Put them in lightly floured containers with loose lids and rest in a warm spot about 2 hours. Poke test: a floured finger dent should spring back slowly.",
+    "About 20 minutes before baking, light the Ooni and preheat until the stone reaches 430–450°C.",
+    "Dust a ball with flour. Press from the centre out with your fingertips, leaving the outer 2 cm rim untouched. Stretch gently by hand into a 12-inch (30 cm) round. No rolling pin. Place on a peel dusted with semolina.",
+    "Top lightly: a thin layer of well-drained crushed tomatoes with a pinch of salt, a little mozzarella patted dry, and basil.",
+    "Launch into the Ooni and bake 100–130 seconds, turning 90° every 20 seconds. Rest on a wire rack (not a board) for a minute. Finish with olive oil and basil. Wait 1–2 minutes for the stone to recover before the next pizza."
+  ],
+  notes: "Each ball is 300 g (total dough about 1200 g, 62% hydration). 725 g of flour is too much for a 4.5-quart tilt-head mixer, so knead in two batches. Never go above speed 2 on a KitchenAid. Cold fermenting: use 1.5 g yeast for a 24-hour fridge ferment, ball after 1 hour at room temperature, refrigerate, and take the balls out 3–4 hours before baking. Poolish option: the day before mix 145 g 00 flour, 145 g water and ⅛ tsp yeast, rest 1–2 hours then refrigerate 12–24 hours. Next day use it with 580 g flour, 305 ml water, 20 g salt and 1.5 g yeast. For a crisper base keep sauce thin and drained, pat the mozzarella dry, and use a little semolina on the peel."
+},
+{
+  id: "sweet-sour-chicken-wok",
+  title: "Sweet and sour chicken (300 g, wok)",
+  type: "Mains", cuisine: "Chinese",
+  tags: ["Wok", "Chicken", "Pineapple", "Crispy"],
+  serves: "Serves 2", time: "35 min",
+  desc: "Crispy wok-fried chicken with bell pepper and pineapple. Scaled from a 1 lb card to 300 g of chicken.",
+  ingredients: [
+    "300 g chicken breast, cut into 2.5 cm cubes (about ⅔ lb)",
+    "50 g bell pepper (red and/or green), chunks (about ⅓ cup)",
+    "55 g pineapple chunks (about ⅓ cup)",
+    "26 g cornstarch, for coating (about 3 tbsp)",
+    "33 g sugar (about 2½ tbsp)",
+    "40 ml white vinegar (about 2⅔ tbsp)",
+    "4 g cornstarch, for thickening the sauce (about 1⅓ tsp)",
+    "1 egg, lightly beaten",
+    "A pinch of salt and pepper",
+    "100 ml neutral oil, for frying (about 6½ tbsp)",
+    "20 g tomato ketchup (about 1 tbsp)",
+    "1 tsp soy sauce",
+    "40 ml water or pineapple juice, for the sauce (about 2⅔ tbsp)",
+    "15 ml water, for the slurry (1 tbsp)"
+  ],
+  steps: [
+    "Season the chicken with salt and pepper and leave for 10 minutes.",
+    "Stir the vinegar, sugar, ketchup, soy sauce and 40 ml water together until the sugar dissolves. In another bowl mix the 4 g cornstarch with 1 tbsp water into a slurry. Keep both beside the stove.",
+    "Toss the chicken in the egg until coated, then toss in the 26 g cornstarch, shaking off any excess.",
+    "Heat the wok over high heat until very hot, add the oil and swirl. Turn to medium-high and fry half the chicken in a single layer for 3–4 minutes, turning, until golden and cooked through. Lift out onto paper towel and repeat.",
+    "Carefully pour off all but 1 tbsp of oil. Return to high heat and stir-fry the bell pepper for about 1 minute.",
+    "Pour in the sauce and let it bubble 30–60 seconds. Stir the slurry, pour it in, and stir about 30 seconds until glossy and thick.",
+    "Add the pineapple and the fried chicken and toss 20–30 seconds. Serve immediately over steamed rice."
+  ],
+  notes: "The original card listed only the first seven ingredients and gave no method. The egg, oil, ketchup, soy sauce and water are additions so the dish works. Spoon measures use a 15 ml tablespoon. Fry in two batches so the oil stays hot, and toss with the sauce at the last moment so the coating stays crisp."
+},
+{
+  id: "nuoc-cham",
+  title: "Nước chấm (Vietnamese dipping sauce)",
+  type: "Sauces", cuisine: "Vietnamese",
+  tags: ["Fish sauce", "Dipping sauce", "No cook"],
+  serves: "Makes about 500 ml", time: "15 min",
+  desc: "The all-purpose sweet, salty, sour dipping sauce for rice dishes, noodles and spring rolls.",
+  ingredients: [
+    "120 ml fish sauce (8 tbsp)",
+    "100 g sugar (8 tbsp)",
+    "240 ml warm water",
+    "90 ml lime juice (6 tbsp), or rice vinegar",
+    "4 garlic cloves, minced",
+    "2–4 Thai chilies, finely sliced"
+  ],
+  steps: [
+    "Dissolve the sugar in the warm water.",
+    "Stir in the fish sauce and lime juice.",
+    "Add the garlic and chilies and let it sit for 10 minutes so the flavours blend."
+  ],
+  notes: "For about 250 ml, halve everything: 60 ml fish sauce, 50 g sugar, 120 ml water, 45 ml lime juice, 2 cloves of garlic and 1–2 chilies. Adjust to taste: more sugar for sweeter, more lime for sharper, more water to dilute. Add shredded carrot for bún-style dishes. Keeps about a week in the fridge, but the lime fades after a few days."
+},
+{
+  id: "air-fryer-niblet-sauces",
+  title: "Sauces for air fryer chicken niblets",
+  type: "Sauces", cuisine: "Mixed",
+  tags: ["Air fryer", "Chicken", "Rice bowls", "Honey garlic", "Teriyaki"],
+  serves: "Each makes enough for 1 batch", time: "5–10 min",
+  desc: "Toss-on glazes for crispy niblets, plus saucier options to spoon over rice.",
+  ingredients: [
+    "## Toss-on glazes",
+    "Honey garlic soy: 2 tbsp soy sauce, 1 tbsp honey, 1 minced garlic clove, ½ tsp sesame oil, pinch of chili flakes",
+    "Sweet chili: Thai sweet chili sauce, or simmer rice vinegar, sugar, chili and garlic 5 minutes",
+    "Salt and pepper (dry): white pepper, five spice, salt, finely chopped garlic and chili",
+    "Gochujang glaze: 1 tbsp gochujang, 1 tbsp soy sauce, 1 tbsp honey or brown sugar, 1 tsp rice vinegar, minced garlic",
+    "## Saucy options for rice",
+    "Garlic soy: 3 tbsp soy sauce, 1 tbsp oyster sauce, 1 tsp sugar, 100 ml stock or water, ½ tsp cornflour slurry",
+    "Sweet and sour: 2 tbsp ketchup, 1 tbsp rice vinegar, 1 tbsp sugar, 100 ml water, splash of soy",
+    "Curry: a little onion and garlic, 1 tbsp curry powder, 200 ml chicken stock, 1 tsp soy, cornflour slurry",
+    "Teriyaki: 3 tbsp soy sauce, 2 tbsp mirin, 1 tbsp sugar, splash of water"
+  ],
+  steps: [
+    "Air fry the niblets until crisp and cooked through.",
+    "For the toss-on glazes, mix the ingredients and toss through the hot niblets straight after cooking.",
+    "For the rice sauces, simmer the ingredients about 2 minutes until glossy (for the curry, sauté the onion and garlic first, then add the curry powder and stock and thicken with the slurry). Pour over rice with the niblets on top."
+  ],
+  notes: "Add sugary sauces after air frying, because the sugar burns if it goes on before. The garlic soy and curry versions make the most satisfying one-bowl meals."
+},
+{
+  id: "egg-salad-sandwich",
+  title: "Air fryer egg salad sandwich",
+  type: "Mains", cuisine: "Western",
+  tags: ["Eggs", "Air fryer", "Lunch", "Quick"],
+  serves: "Serves 1", time: "30 min",
+  desc: "Eggs cooked in the air fryer, peeled easily after an ice bath, and mashed into a simple egg salad.",
+  ingredients: [
+    "2 eggs (3 for a fuller sandwich)",
+    "1–1½ tbsp mayonnaise",
+    "½ tsp Dijon mustard",
+    "1 tsp chopped spring onion or chives",
+    "Pinch of salt and pepper",
+    "Squeeze of lemon juice (optional)",
+    "2 slices of bread, toasted and buttered if you like",
+    "1 lettuce leaf"
+  ],
+  steps: [
+    "Preheat the air fryer to 150°C if yours needs it. Put the eggs, straight from the fridge, in a single layer in the basket.",
+    "Cook 15 minutes for a firm but creamy yolk, or 17 minutes for a fully set pale yolk.",
+    "Cool in an ice bath for 5–10 minutes, then peel and chop.",
+    "Stir through the mayonnaise, mustard, spring onion, salt and pepper. Taste and add lemon if you like.",
+    "Spread on bread with the lettuce and close."
+  ],
+  notes: "Air fryers vary, so your first batch may need a minute either way. On the stove: cold start, bring to a boil, turn off the heat, cover and leave 10–12 minutes, or lower into boiling water for 9–11 minutes, then ice bath. For 4 eggs use 2–3 tbsp mayonnaise, 1 tsp Dijon and 1 tbsp spring onion."
+},
+{
+  id: "perfect-fried-egg",
+  title: "Perfectly fried egg",
+  type: "Sides", cuisine: "Basics",
+  tags: ["Eggs", "Quick", "Topping"],
+  serves: "1 egg", time: "4 min",
+  desc: "A tender white and runny yolk, or a crispy lacy edge for fried rice.",
+  ingredients: [
+    "1 egg",
+    "1 tsp butter or oil",
+    "Pinch of salt"
+  ],
+  steps: [
+    "Heat the butter or oil in a non-stick pan over medium-low heat. Too hot is the commonest mistake, because the edges burn before the white sets.",
+    "Crack the egg in gently and let the white spread.",
+    "Cover with a lid for 2–3 minutes until the white is fully set and the yolk still jiggles.",
+    "Season with salt at the end."
+  ],
+  notes: "For crispy, lacy edges (great on fried rice), skip the lid and fry in more oil over higher heat for about 2 minutes. Salting raw white toughens it, so salt at the end."
+},
+{
+  id: "kfc-rice-cooker-hack",
+  title: "KFC chicken rice cooker hack",
+  type: "Rice & congee", cuisine: "Japanese",
+  tags: ["Hack", "Leftovers", "Rice cooker", "Fried chicken"],
+  serves: "Serves 2–3", time: "45 min",
+  desc: "A viral hack: cook rice with a piece of fried chicken on top, and the chicken, spices and fat flavour the rice as it cooks.",
+  ingredients: [
+    "2 cups (about 370 g) short or medium grain rice",
+    "Chicken stock instead of water, at your normal ratio",
+    "1–2 tbsp soy sauce",
+    "1–2 pieces KFC fried chicken (bone-in, skin-on)",
+    "Optional: peas or corn, white pepper, sriracha or sriracha mayo",
+    "Optional for a Hainanese twist: minced garlic, ginger and a touch of sesame oil"
+  ],
+  steps: [
+    "Add the rinsed rice and stock to the rice cooker at the normal ratio.",
+    "Add the soy sauce (and garlic, ginger and sesame oil if using).",
+    "Place the chicken directly on top of the raw rice.",
+    "Run the normal rice cook cycle.",
+    "Take out the chicken, pull the meat off the bone and stir it back through the rice. Stir through peas or corn if you like and finish with white pepper or sriracha."
+  ],
+  notes: "The crispy coating won't survive, but the rice comes out savoury and rich. Spicy or hot and crispy chicken gives a more interesting result than original recipe. Short or medium grain works best, because long grain jasmine can end up dry."
+}
+];
+// DATA-END
+
+const $ = (s) => document.querySelector(s);
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else e.setAttribute(k, v);
+  }
+  for (const kid of kids) {
+    if (kid == null) continue;
+    e.append(kid.nodeType ? kid : document.createTextNode(kid));
+  }
+  return e;
+}
+function toggleDone(e) { e.currentTarget.classList.toggle("done"); }
+
+RECIPES.sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }));
+
+const TYPE_ORDER = ["Mains", "Soups", "Noodles", "Rice & congee", "Sides", "Sauces", "Baking & pizza"];
+const state = { q: "", type: "", cuisine: "" };
+const nodes = new Map();
+
+function buildRecipe(r) {
+  const d = el("details", { class: "recipe", id: "r-" + r.id, "data-type": r.type });
+  const sum = el("summary", null,
+    el("div", { class: "s-main" },
+      el("h2", { class: "title", text: r.title }),
+      el("div", { class: "meta" },
+        el("span", { class: "kind", text: r.type }),
+        el("span", { text: r.cuisine }),
+        el("span", { text: r.serves }),
+        el("span", { text: r.time }))),
+    el("span", { class: "chev", "aria-hidden": "true" }));
+  d.append(sum);
+
+  const body = el("div", { class: "body" });
+  body.append(el("p", { class: "desc", text: r.desc }));
+  if (r.tags && r.tags.length) {
+    body.append(el("ul", { class: "pills", "aria-label": "Tags" }, ...r.tags.map((t) => el("li", { text: t }))));
+  }
+  body.append(el("h3", { text: "Ingredients" }));
+  let ul = null;
+  for (const line of r.ingredients) {
+    if (line.startsWith("## ")) {
+      body.append(el("h4", { text: line.slice(3) }));
+      ul = null;
+      continue;
+    }
+    if (!ul) { ul = el("ul", { class: "ing" }); body.append(ul); }
+    const li = el("li", { tabindex: "0", role: "checkbox", "aria-checked": "false" }, el("span", { text: line }));
+    li.addEventListener("click", (e) => { toggleDone(e); li.setAttribute("aria-checked", li.classList.contains("done")); });
+    li.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); li.click(); } });
+    ul.append(li);
+  }
+  body.append(el("h3", { text: "Method" }));
+  const ol = el("ol", { class: "steps" });
+  for (const s of r.steps) {
+    const li = el("li", { tabindex: "0" }, el("span", { class: "txt", text: s }));
+    li.addEventListener("click", toggleDone);
+    li.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); li.click(); } });
+    ol.append(li);
+  }
+  body.append(ol);
+  if (r.notes) body.append(el("p", { class: "notes" }, el("strong", { text: "Notes: " }), r.notes));
+  d.append(body);
+
+  d.addEventListener("toggle", () => {
+    if (d.open) history.replaceState(null, "", "#" + r.id);
+  });
+  const hay = [r.title, r.type, r.cuisine, r.desc, (r.tags || []).join(" "),
+    r.ingredients.filter((l) => !l.startsWith("## ")).join(" ")].join(" ").toLowerCase();
+  nodes.set(r.id, { d, hay, r });
+  return d;
+}
+
+function buildChips(container, values, allLabel, key) {
+  container.replaceChildren();
+  const make = (label, value) => {
+    const b = el("button", { class: "chip", type: "button", "aria-pressed": String(state[key] === value), text: label });
+    b.addEventListener("click", () => {
+      state[key] = value;
+      for (const c of container.children) c.setAttribute("aria-pressed", String(c === b));
+      apply();
+    });
+    return b;
+  };
+  container.append(make(allLabel, ""));
+  for (const v of values) container.append(make(v, v));
+}
+
+function apply() {
+  const tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  for (const { d, hay, r } of nodes.values()) {
+    const ok = (!state.type || r.type === state.type) &&
+      (!state.cuisine || r.cuisine === state.cuisine) &&
+      tokens.every((t) => hay.includes(t));
+    d.hidden = !ok;
+    if (ok) shown++;
+  }
+  const total = RECIPES.length;
+  $("#count").textContent = shown === total ? total + " recipes" : shown + " of " + total;
+  $("#status").textContent = shown === 0 ? "" : (shown === total ? "Showing all" : "Showing " + shown);
+  $("#empty").hidden = shown !== 0;
+  $("#clear").hidden = !state.q;
+}
+
+function init() {
+  const list = $("#list");
+  for (const r of RECIPES) list.append(buildRecipe(r));
+
+  const types = TYPE_ORDER.filter((t) => RECIPES.some((r) => r.type === t));
+  const cuisines = [...new Set(RECIPES.map((r) => r.cuisine))].sort();
+  buildChips($("#types"), types, "All types", "type");
+  buildChips($("#cuisines"), cuisines, "All cuisines", "cuisine");
+
+  const q = $("#q");
+  q.addEventListener("input", () => { state.q = q.value; apply(); });
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { q.value = ""; state.q = ""; apply(); }
+    if (e.key === "Enter") q.blur();
+  });
+  $("#clear").addEventListener("click", () => { q.value = ""; state.q = ""; apply(); q.focus(); });
+  const reset = () => {
+    q.value = ""; state.q = ""; state.type = ""; state.cuisine = "";
+    buildChips($("#types"), types, "All types", "type");
+    buildChips($("#cuisines"), cuisines, "All cuisines", "cuisine");
+    apply();
+  };
+  $("#reset").addEventListener("click", reset);
+
+  $("#random").addEventListener("click", () => {
+    const visible = [...nodes.values()].filter((n) => !n.d.hidden);
+    if (!visible.length) return;
+    const pick = visible[Math.floor(Math.random() * visible.length)].d;
+    for (const n of nodes.values()) n.d.open = false;
+    pick.open = true;
+    pick.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
+
+  window.addEventListener("beforeprint", () => { for (const n of nodes.values()) if (!n.d.hidden) n.d.open = true; });
+
+  apply();
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h && nodes.has(h)) {
+    const d = nodes.get(h).d;
+    d.open = true;
+    requestAnimationFrame(() => d.scrollIntoView());
+  }
+}
+init();
+</script>
+</body>
+</html>
