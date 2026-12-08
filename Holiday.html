@@ -240,13 +240,20 @@
     line-height: 1.5;
     display: flex;
     gap: 8px;
+    align-items: flex-start;
   }
   .act-date {
     color: var(--muted);
     font-size: 11px;
     white-space: nowrap;
-    padding-top: 1px;
-    min-width: 44px;
+    padding-top: 2px;
+    flex-shrink: 0;
+    min-width: 56px;
+  }
+  .act span:last-child {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
   }
 
   /* Budget */
